@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI大模型时代的前端研发重构 - Cyber Minimalist</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyberBlack: '#050505',
+                        cyberDark: '#0c0c0e',
+                        cyberCard: '#121215',
+                        cyberBorder: '#1f1f24',
+                        cyberNeon: '#D4FF3F',
+                        cyberText: '#8f9099'
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Noto Sans SC"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #050505;
+            color: #ffffff;
+            font-family: "Plus Jakarta Sans", "Noto Sans SC", sans-serif;
+            overflow: hidden;
+        }
+
+        /* Slide Transition System */
+        .slide-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+            transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            transform: scale(0.98) translateY(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 3rem 4rem 5rem 4rem;
+            box-sizing: border-box;
+            background: radial-gradient(circle at 80% 20%, rgba(212, 255, 63, 0.015) 0%, transparent 50%), #050505;
+        }
+
+        .slide-container.active {
+            opacity: 1;
+            pointer-events: auto;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+        }
+
+        /* Scan beam animation */
+        @keyframes scanning {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+        .hud-scan-beam {
+            animation: scanning 4s infinite ease-in-out;
+        }
+
+        /* Grid lines visual accent */
+        .cyber-grid {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.01) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255, 255, 255, 0.01) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Custom scrollbar for inner contents */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #121215;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #D4FF3F;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="cyber-grid select-none">
+
+    <!-- Top Slide Progress Indicator -->
+    <div class="fixed top-0 left-0 w-full h-[3px] bg-cyberCard z-50">
+        <div id="topProgressBar" class="h-full bg-cyberNeon transition-all duration-300" style="width: 8.33%;"></div>
+    </div>
+
+    <div class="slide-container active" id="slide1">
+        <div></div>
+        <div class="max-w-4xl mx-auto space-y-6 text-center">
+            <div class="inline-block px-3 py-1 text-xs tracking-widest uppercase border border-cyberNeon/30 text-cyberNeon bg-cyberNeon/5 rounded-full font-mono">
+                ENGINEERING TRANSFORMATION 2026
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight text-white leading-tight">
+                AI大模型时代的<br><span class="text-cyberNeon">前端研发重构</span>
+            </h1>
+            <p class="text-lg md:text-xl text-cyberText font-mono">
+                /* 一名前端工程师从“手工写码”到“智能系统协同”的实践思考 */
+            </p>
+        </div>
+        <div class="flex justify-between items-center w-full max-w-6xl mx-auto border-t border-cyberBorder pt-6 font-mono text-xs text-cyberText">
+            <div>PRESENTER: 前端架构部</div>
+            <div class="text-cyberNeon">AI CO-PILOT INITIATIVE</div>
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide2">
+        <div></div>
+        <div class="max-w-4xl mx-auto space-y-4">
+            <div class="w-12 h-[2px] bg-cyberNeon"></div>
+            <h2 class="text-4xl md:text-6xl font-bold tracking-tight">01. 认知跃迁</h2>
+            <p class="text-xl text-cyberText font-mono">// 重新审视人机协同，让AI大模型成为核心研发合伙人</p>
+        </div>
+        <div class="flex justify-between items-center w-full max-w-6xl mx-auto border-t border-cyberBorder pt-6 font-mono text-xs text-cyberText">
+            <div>PART 01: COGNITIVE LEAP</div>
+            <div>STATUS: READY</div>
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide3">
+        <div class="flex justify-between items-center w-full border-b border-cyberBorder pb-4">
+            <h3 class="text-lg font-bold font-mono text-cyberNeon">&lt; 认知模型重塑 /&gt;</h3>
+            <span class="text-xs text-cyberText font-mono">SLIDE 03</span>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-auto max-w-6xl mx-auto w-full">
+            <div class="bg-cyberCard border border-cyberBorder p-8 rounded-xl space-y-4">
+                <div class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 font-mono text-sm">
+                    01
+                </div>
+                <h4 class="text-xl font-bold text-white">传统局限：被动的辅助工具</h4>
+                <p class="text-cyberText text-sm leading-relaxed">
+                    初期仅将AI大模型视作快速写出片段代码、查阅琐碎API和排查简单报错的辅助手册。
+                </p>
+                <div class="pt-4 border-t border-cyberBorder/50 text-xs font-mono text-red-400/80">
+                    局限性：依赖单向被动的指令响应，缺乏完整的架构意识与长上下文的业务背景对齐。
+                </div>
+            </div>
+
+            <div class="bg-cyberCard border border-cyberNeon/20 p-8 rounded-xl space-y-4 shadow-[0_0_30px_rgba(212,255,63,0.02)]">
+                <div class="w-8 h-8 rounded-lg bg-cyberNeon/10 border border-cyberNeon/30 flex items-center justify-center text-cyberNeon font-mono text-sm">
+                    02
+                </div>
+                <h4 class="text-xl font-bold text-white">未来演进：双向协同合伙人</h4>
+                <p class="text-cyberText text-sm leading-relaxed">
+                    视作拥有无尽编程常识的结对合伙人。深度结合复杂业务逻辑，展开架构级演进对话。
+                </p>
+                <div class="pt-4 border-t border-cyberBorder/50 text-xs font-mono text-cyberNeon">
+                    变革力：由“手写机械繁复的样板细节”转化为“自顶向下的高维声明设计与最终代码审计”。
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full text-center text-xs font-mono text-cyberText">
+            * 彻底打破“指令拼写”模式，迈向以大模型为中心的声明式架构流
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide4">
+        <div></div>
+        <div class="max-w-4xl mx-auto space-y-4">
+            <div class="w-12 h-[2px] bg-cyberNeon"></div>
+            <h2 class="text-4xl md:text-6xl font-bold tracking-tight">02. 实战与落地</h2>
+            <p class="text-xl text-cyberText font-mono">// 聚焦日常耗能痛点，探讨智能原生开发的全链路落地路径</p>
+        </div>
+        <div class="flex justify-between items-center w-full max-w-6xl mx-auto border-t border-cyberBorder pt-6 font-mono text-xs text-cyberText">
+            <div>PART 02: DEPLOYMENT & PRACTICE</div>
+            <div>STATUS: IMPLEMENTED</div>
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide5">
+        <div class="flex justify-between items-center w-full border-b border-cyberBorder pb-4">
+            <h3 class="text-lg font-bold font-mono text-cyberNeon">&lt; 痛点剖析 /&gt;</h3>
+            <span class="text-xs text-cyberText font-mono">SLIDE 05</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 my-auto max-w-6xl mx-auto w-full items-center">
+            <div class="md:col-span-5 space-y-6">
+                <div class="p-6 bg-cyberCard border border-cyberBorder rounded-xl space-y-2">
+                    <div class="text-4xl font-mono font-bold text-cyberNeon">65%</div>
+                    <div class="text-sm font-bold text-white">机械性 UI 样式排版与样板代码</div>
+                    <p class="text-xs text-cyberText">用于适配各种非标布局、编写高度相似的表单、列表以及繁琐的事件交互绑定所耗费的时间。</p>
+                </div>
+                <div class="p-6 bg-cyberCard border border-cyberBorder rounded-xl space-y-2">
+                    <div class="text-4xl font-mono font-bold text-cyberText">40%</div>
+                    <div class="text-sm font-bold text-white">维护旧有系统逻辑与补全测试</div>
+                    <p class="text-xs text-cyberText">理解历史遗留的、无强类型约束的代码，并为其手写回归测试用例的时间损耗。</p>
+                </div>
+            </div>
+
+            <div class="md:col-span-7 space-y-4 md:pl-8">
+                <h4 class="text-2xl font-bold text-white">低效工作的结构性挤压</h4>
+                <p class="text-cyberText text-sm leading-relaxed">
+                    在过往的传统前端研发中，工程师耗费了极大的精力用来应对细碎布局的设备适配、手工绑定烦琐的交互事件、以及前后端接口未拉平时冗长的手动联调。
+                </p>
+                <p class="text-cyberText text-sm leading-relaxed">
+                    这些高度重复且低信息量的体力活，极度压缩了工程师专注于核心架构演进和复杂业务逻辑打磨的高价值空间。大模型带来的绝非只是微调，而是直接接管体力损耗。
+                </p>
+            </div>
+        </div>
+
+        <div class="w-full text-center text-xs font-mono text-cyberText">
+            数据来源：前端基础架构团队内部效能审计估算
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide6">
+        <div class="flex justify-between items-center w-full border-b border-cyberBorder pb-4">
+            <h3 class="text-lg font-bold font-mono text-cyberNeon">&lt; 开发流水线重组 /&gt;</h3>
+            <span class="text-xs text-cyberText font-mono">SLIDE 06</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 my-auto max-w-6xl mx-auto w-full items-center">
+            <div class="lg:col-span-5 space-y-4">
+                <h4 class="text-2xl font-bold text-white">大模型原生的敏捷闭环</h4>
+                <p class="text-cyberText text-sm leading-relaxed">
+                    在AI大模型的驱动下，前端工程师无需再经历“翻阅大量接口API文档 ➜ 逐行填充样式和业务条件”的传统流。
+                </p>
+                <p class="text-cyberText text-sm leading-relaxed">
+                    我们积极推行<strong>“逻辑声明约束 ➜ 智能底座推理搭建 ➜ 人类架构师走查审计”</strong>的铁三角敏捷开发流。由人把控安全与核心设计，大模型填充基础骨架，实现极高密度的敏捷演进。
+                </p>
+            </div>
+
+            <div class="lg:col-span-7 bg-cyberCard border border-cyberBorder p-6 rounded-xl space-y-4">
+                <div class="flex items-center gap-4 p-4 border border-cyberBorder bg-cyberDark rounded-lg">
+                    <div class="w-10 h-10 rounded-full bg-cyberNeon/10 border border-cyberNeon/20 flex items-center justify-center text-cyberNeon font-mono">
+                        01
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold text-white">输入语义约束 (Constraint Spec)</div>
+                        <div class="text-xs text-cyberText">声明式定义业务流程、数据模型与交互边界约束</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-center py-1">
+                    <i class="fa-solid fa-arrow-down text-cyberNeon/50 text-sm"></i>
+                </div>
+
+                <div class="flex items-center gap-4 p-4 border border-cyberNeon/30 bg-cyberDark rounded-lg shadow-[0_0_15px_rgba(212,255,63,0.05)]">
+                    <div class="w-10 h-10 rounded-full bg-cyberNeon text-cyberBlack flex items-center justify-center font-mono font-bold">
+                        02
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold text-white">智能底座推理 (LLM Auto-Build)</div>
+                        <div class="text-xs text-cyberNeon">大模型自主生成全套骨架结构、自适应排版与高维抽象</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-center py-1">
+                    <i class="fa-solid fa-arrow-down text-cyberNeon/50 text-sm"></i>
+                </div>
+
+                <div class="flex items-center gap-4 p-4 border border-cyberBorder bg-cyberDark rounded-lg">
+                    <div class="w-10 h-10 rounded-full bg-cyberNeon/10 border border-cyberNeon/20 flex items-center justify-center text-cyberNeon font-mono">
+                        03
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold text-white">人工走查审计 (Human Audit Gate)</div>
+                        <div class="text-xs text-cyberText">工程架构师完成核心安全、安全机制、逻辑边界与健壮性验证</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full text-center text-xs font-mono text-cyberText">
+            * 研发人员正由“写码者”演化为“系统架构审计师”
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide7">
+        <div class="flex justify-between items-center w-full border-b border-cyberBorder pb-4">
+            <h3 class="text-lg font-bold font-mono text-cyberNeon">&lt; 视觉多模态转组件 /&gt;</h3>
+            <span class="text-xs text-cyberText font-mono">SLIDE 07</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 my-auto max-w-6xl mx-auto w-full items-center">
+            <div class="lg:col-span-5 space-y-6">
+                <div>
+                    <h4 class="text-2xl font-bold text-white">打破设计图与代码的硬隔阂</h4>
+                    <p class="text-cyberText text-sm leading-relaxed mt-2">
+                        基于大模型多模态能力，可一键识别 UI 视觉元素及其空间位置（Bounding Box），自动生成干净的、具备组件化插槽规范的现代前端代码。
+                    </p>
+                </div>
+                <ul class="space-y-3 text-sm text-cyberText">
+                    <li class="flex items-start gap-2">
+                        <i class="fa-regular fa-circle-check text-cyberNeon mt-1"></i>
+                        <span><strong>像素精准级识别：</strong> 深度还原自适应排版、弹性容器间距，二次重构率暴降 80%。</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fa-regular fa-circle-check text-cyberNeon mt-1"></i>
+                        <span><strong>架构级 Props 解耦：</strong> 自定义检测并暴露必要的状态参数，而非死板的静态切图。</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fa-regular fa-circle-check text-cyberNeon mt-1"></i>
+                        <span><strong>对接团队工程规范：</strong> 直接注入预设的 UI 主题变量及脚手架代码架构。</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="lg:col-span-7">
+                <div class="relative w-full h-[320px] bg-cyberDark border border-cyberBorder rounded-xl overflow-hidden p-6 flex items-center justify-center">
+                    <!-- Scan beam -->
+                    <div class="hud-scan-beam absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyberNeon to-transparent shadow-[0_0_8px_#D4FF3F] z-20 pointer-events-none"></div>
+                    
+                    <!-- Inside Simulated UI Card being analyzed -->
+                    <div class="relative w-[300px] bg-cyberCard border border-cyberBorder p-4 rounded-lg space-y-3 z-10 opacity-70">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-cyberBorder"></div>
+                            <div class="flex-1 space-y-2">
+                                <div class="h-3 w-1/3 bg-cyberBorder rounded"></div>
+                                <div class="h-2 w-1/2 bg-cyberBorder rounded"></div>
+                            </div>
+                        </div>
+                        <div class="h-24 bg-cyberBorder rounded-md"></div>
+                        <div class="flex justify-between items-center pt-2">
+                            <div class="h-3 w-1/4 bg-cyberBorder rounded"></div>
+                            <div class="h-6 w-16 bg-cyberBorder rounded"></div>
+                        </div>
+                    </div>
+
+                    <!-- Absolute Overlay: AI Bounding Boxes -->
+                    <!-- Container Box -->
+                    <div class="absolute border border-dashed border-cyberNeon bg-cyberNeon/5 z-30" style="top: calc(50% - 110px); left: calc(50% - 160px); width: 320px; height: 220px; pointer-events: none;">
+                        <span class="absolute -top-5 left-0 bg-cyberNeon text-cyberBlack text-[9px] font-mono px-1 font-bold rounded-sm">&lt;CardContainer /&gt; 99%</span>
+                    </div>
+                    <!-- Avatar Box -->
+                    <div class="absolute border border-dashed border-cyan-400 bg-cyan-400/5 z-30" style="top: calc(50% - 94px); left: calc(50% - 144px); width: 48px; height: 48px; pointer-events: none;">
+                        <span class="absolute -top-5 left-0 bg-cyan-400 text-cyberBlack text-[9px] font-mono px-1 font-bold rounded-sm">&lt;Avatar /&gt; 98%</span>
+                    </div>
+                    <!-- Button Box -->
+                    <div class="absolute border border-dashed border-purple-500 bg-purple-500/5 z-30" style="top: calc(50% + 64px); left: calc(50% + 72px); width: 72px; height: 32px; pointer-events: none;">
+                        <span class="absolute -top-5 left-0 bg-purple-500 text-white text-[9px] font-mono px-1 font-bold rounded-sm">&lt;Button /&gt; 99%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full text-center text-xs font-mono text-cyberText">
+            * 结合多模态的大模型可直接实现“设计图即生产级代码”
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide8">
+        <div class="flex justify-between items-center w-full border-b border-cyberBorder pb-4">
+            <h3 class="text-lg font-bold font-mono text-cyberNeon">&lt; 全链路工程提效 /&gt;</h3>
+            <span class="text-xs text-cyberText font-mono">SLIDE 08</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-auto max-w-6xl mx-auto w-full">
+            <div class="bg-cyberCard border border-cyberBorder p-6 rounded-xl space-y-4">
+                <div class="text-cyberNeon text-2xl">
+                    <i class="fa-solid fa-code-pull-request"></i>
+                </div>
+                <h4 class="text-lg font-bold text-white">零阻塞智能 Mock 服务</h4>
+                <p class="text-xs text-cyberText leading-relaxed">
+                    仅需导入后端 API 数据结构契约，大模型即可一键推理并部署完备的虚拟模拟服务，无死角覆盖极限异常边界，实现完全解耦并行开发。
+                </p>
+            </div>
+
+            <div class="bg-cyberCard border border-cyberBorder p-6 rounded-xl space-y-4">
+                <div class="text-cyberNeon text-2xl">
+                    <i class="fa-solid fa-vial-circle-check"></i>
+                </div>
+                <h4 class="text-lg font-bold text-white">全自动端到端测试</h4>
+                <p class="text-xs text-cyberText leading-relaxed">
+                    深度自动解析核心多端交互分支逻辑，智能一键补全边界异常用例及单元测试用例，彻底消除系统回归重构时带来的后顾之忧。
+                </p>
+            </div>
+
+            <div class="bg-cyberCard border border-cyberBorder p-6 rounded-xl space-y-4">
+                <div class="text-cyberNeon text-2xl">
+                    <i class="fa-solid fa-arrows-spin"></i>
+                </div>
+                <h4 class="text-lg font-bold text-white">陈旧工程向现代化 JS 自动渐进自愈</h4>
+                <p class="text-xs text-cyberText leading-relaxed">
+                    将积重难返、结构混乱的旧版 JS 历史遗留文件导入。大模型协助理顺全量参数与异步流，精准自动化重构升级为严谨的现代化 JS 规范。
+                </p>
+            </div>
+        </div>
+
+        <div class="w-full text-center text-xs font-mono text-cyberText">
+            * 提效覆盖全流程：从最初接口联调，到开发中后期质量保障，最后到历史架构重构
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide9">
+        <div class="flex justify-between items-center w-full border-b border-cyberBorder pb-4">
+            <h3 class="text-lg font-bold font-mono text-cyberNeon">&lt; 效能提升量化 /&gt;</h3>
+            <span class="text-xs text-cyberText font-mono">SLIDE 09</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 my-auto max-w-6xl mx-auto w-full items-center">
+            <div class="md:col-span-4 space-y-4">
+                <h4 class="text-2xl font-bold text-white">研发能效周期的<br>显著提升</h4>
+                <p class="text-cyberText text-sm leading-relaxed">
+                    大模型的融入不仅缩短了琐碎、无脑的繁重排版时间，同时也大幅度压低了逻辑联调和后期排错的测试耗能。
+                </p>
+            </div>
+
+            <div class="md:col-span-8 bg-cyberCard border border-cyberBorder p-6 rounded-xl space-y-6">
+                <!-- Bar 1 -->
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs font-mono">
+                        <span class="text-white font-bold">UI 视图与响应式交互构建</span>
+                        <span class="text-cyberNeon">周期缩短 80%</span>
+                    </div>
+                    <div class="w-full h-8 bg-cyberDark border border-cyberBorder rounded-md overflow-hidden relative">
+                        <div class="h-full bg-cyberNeon" style="width: 80%"></div>
+                    </div>
+                </div>
+
+                <!-- Bar 2 -->
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs font-mono">
+                        <span class="text-white font-bold">边界异常测试与自动化覆盖率</span>
+                        <span class="text-cyberNeon/80">效率增幅 70%</span>
+                    </div>
+                    <div class="w-full h-8 bg-cyberDark border border-cyberBorder rounded-md overflow-hidden relative">
+                        <div class="h-full bg-cyberNeon/70" style="width: 70%"></div>
+                    </div>
+                </div>
+
+                <!-- Bar 3 -->
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs font-mono">
+                        <span class="text-white font-bold">遗留代码向现代化 JavaScript 精准渐进演进</span>
+                        <span class="text-cyberNeon/50">重构加速 50%</span>
+                    </div>
+                    <div class="w-full h-8 bg-cyberDark border border-cyberBorder rounded-md overflow-hidden relative">
+                        <div class="h-full bg-cyberNeon/40" style="width: 50%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full text-center text-xs font-mono text-cyberText">
+            * 实际项目试点均值统计，涵盖 20+ 个核心重组特性迭代
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide10">
+        <div></div>
+        <div class="max-w-4xl mx-auto space-y-4">
+            <div class="w-12 h-[2px] bg-cyberNeon"></div>
+            <h2 class="text-4xl md:text-6xl font-bold tracking-tight">03. 组织进化与建议</h2>
+            <p class="text-xl text-cyberText font-mono">// 突破工程师单点效能天花板，在团队组织中固化大模型原生资产</p>
+        </div>
+        <div class="flex justify-between items-center w-full max-w-6xl mx-auto border-t border-cyberBorder pt-6 font-mono text-xs text-cyberText">
+            <div>PART 03: ORGANIZATIONAL EVOLUTION</div>
+            <div>STATUS: SCALING UP</div>
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide11">
+        <div class="flex justify-between items-center w-full border-b border-cyberBorder pb-4">
+            <h3 class="text-lg font-bold font-mono text-cyberNeon">&lt; 团队落地推广建议 /&gt;</h3>
+            <span class="text-xs text-cyberText font-mono">SLIDE 11</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-auto max-w-6xl mx-auto w-full">
+            <div class="bg-cyberCard border border-cyberBorder p-6 rounded-xl space-y-4 flex flex-col justify-between">
+                <div class="space-y-4">
+                    <!-- Mini Prompt Hub UI -->
+                    <div class="p-3 bg-cyberDark border border-cyberBorder rounded-lg space-y-2">
+                        <div class="flex justify-between items-center text-[10px] font-mono">
+                            <span class="text-cyberNeon"><i class="fa-solid fa-terminal mr-1"></i> ENTERPRISE HUB</span>
+                            <span class="text-green-400 bg-green-500/10 px-1 rounded">ACTIVE</span>
+                        </div>
+                        <div class="space-y-1 text-[9px] font-mono text-cyberText">
+                            <div class="flex justify-between"><span>i18n-localize</span><span class="w-2 h-2 rounded-full bg-cyberNeon"></span></div>
+                            <div class="flex justify-between"><span>js-modern-optimizer</span><span class="w-2 h-2 rounded-full bg-cyberNeon"></span></div>
+                        </div>
+                    </div>
+                    <h4 class="text-lg font-bold text-white">1. 沉淀企业级通用指令库</h4>
+                    <p class="text-xs text-cyberText leading-relaxed">
+                        拒绝团队成员孤立探索。统一整合、沉淀和动态迭代针对特定技术架构的工程级 Prompt 指令，抹平团队交付水位线差距。
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-cyberCard border border-cyberBorder p-6 rounded-xl space-y-4 flex flex-col justify-between">
+                <div class="space-y-4">
+                    <div class="p-3 bg-cyberDark border border-cyberBorder rounded-lg flex items-center justify-center h-16">
+                        <i class="fa-solid fa-screwdriver-wrench text-cyberNeon text-3xl"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-white">2. 无缝整合流水线工具链</h4>
+                    <p class="text-xs text-cyberText leading-relaxed">
+                        将大模型底层接口深嵌套融入团队日常的 IDE、自研脚手架工具及持续构建流水线中，降低使用准入门槛。
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-cyberCard border border-cyberBorder p-6 rounded-xl space-y-4 flex flex-col justify-between">
+                <div class="space-y-4">
+                    <div class="p-3 bg-cyberDark border border-cyberBorder rounded-lg flex items-center justify-center h-16">
+                        <i class="fa-solid fa-arrow-up-right-dots text-cyberNeon text-3xl"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-white">3. 升级研发人员能效指标</h4>
+                    <p class="text-xs text-cyberText leading-relaxed">
+                        剔除片面追求盲目代码产出量的旧指标。将深度业务解构力、整体架构合理度以及对智能生成的走查把控力，作为新型价值考量核心。
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full text-center text-xs font-mono text-cyberText">
+            * 跨越单兵效能，实现研发组织机制的原生进化
+        </div>
+    </div>
+
+    <div class="slide-container" id="slide12">
+        <div></div>
+        <div class="max-w-4xl mx-auto space-y-6 text-center">
+            <h2 class="text-5xl md:text-7xl font-extrabold tracking-tight text-white leading-tight">
+                共同见证 <span class="text-cyberNeon">前端新生</span>
+            </h2>
+            <p class="text-lg md:text-xl text-cyberText max-w-2xl mx-auto">
+                “大模型未曾取代我们，它让前端工程师站得更高、看得更远。”
+            </p>
+            <div class="inline-block mt-8 font-mono text-xs border-t border-cyberBorder pt-4 tracking-widest text-cyberNeon">
+                &lt; THANK YOU FOR WATCHING &gt;
+            </div>
+        </div>
+        <div class="flex justify-between items-center w-full max-w-6xl mx-auto border-t border-cyberBorder pt-6 font-mono text-xs text-cyberText">
+            <div>Q&A SESSION</div>
+            <div class="text-cyberNeon">CYBER MINIMALIST PRESENTER</div>
+        </div>
+    </div>
+
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-cyberCard/90 backdrop-blur-md border border-cyberBorder px-6 py-3 rounded-full flex items-center gap-6 z-50 shadow-2xl">
+        <button id="prevBtn" class="text-cyberText hover:text-cyberNeon transition-colors p-1" title="上一页 (Left Arrow)">
+            <i class="fa-solid fa-chevron-left text-sm"></i>
+        </button>
+        <span class="font-mono text-xs tracking-widest text-white">
+            <span id="slideNum" class="text-cyberNeon font-bold">01</span> / <span class="text-cyberText">12</span>
+        </span>
+        <button id="nextBtn" class="text-cyberText hover:text-cyberNeon transition-colors p-1" title="下一页 (Right Arrow / Space)">
+            <i class="fa-solid fa-chevron-right text-sm"></i>
+        </button>
+    </div>
+
+    <script>
+        // DOM Elements
+        const slides = document.querySelectorAll('.slide-container');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const slideNumDisplay = document.getElementById('slideNum');
+        const topProgressBar = document.getElementById('topProgressBar');
+        
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+
+        // Update presentation layout and display
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            // Update UI indicators
+            const slideNumberText = String(currentSlide + 1).padStart(2, '0');
+            slideNumDisplay.textContent = slideNumberText;
+            
+            // Progress Bar Width
+            const progressPercent = ((currentSlide + 1) / totalSlides) * 100;
+            topProgressBar.style.width = `${progressPercent}%`;
+        }
+
+        // Navigation controls
+        function navigateNext() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function navigatePrev() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        // Event listeners - Click
+        nextBtn.addEventListener('click', navigateNext);
+        prevBtn.addEventListener('click', navigatePrev);
+
+        // Event listeners - Keyboard
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                navigateNext();
+            } else if (e.key === 'ArrowLeft' || e.key === 'Backspace' || e.key === 'PageUp') {
+                e.preventDefault();
+                navigatePrev();
+            }
+        });
+
+        // Event listeners - Mouse Wheel
+        let lastWheelTime = 0;
+        window.addEventListener('wheel', (e) => {
+            const now = Date.now();
+            if (now - lastWheelTime < 1000) return; // Prevent rapid scrolling
+            
+            if (e.deltaY > 50) {
+                navigateNext();
+                lastWheelTime = now;
+            } else if (e.deltaY < -50) {
+                navigatePrev();
+                lastWheelTime = now;
+            }
+        });
+
+        // Touch Swipe Event Support (for mobile/tablet screens)
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        window.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, false);
+
+        window.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, false);
+
+        function handleSwipe() {
+            const threshold = 50; // swipe offset minimum
+            if (touchStartX - touchEndX > threshold) {
+                // Swiped Left -> Next
+                navigateNext();
+            } else if (touchEndX - touchStartX > threshold) {
+                // Swiped Right -> Prev
+                navigatePrev();
+            }
+        }
+    </script>
+</body>
+</html>
